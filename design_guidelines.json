@@ -1,0 +1,150 @@
+{
+  "theme": "dark",
+  "typography": {
+    "strategy": "Swiss Brutalist (Tech / Industrial)",
+    "headings": "Oswald",
+    "accents": "JetBrains Mono",
+    "body": "Manrope",
+    "import_url": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Manrope:wght@300;400;600&family=Oswald:wght@500;700&display=swap",
+    "rules": [
+      "H1 (Hero): text-5xl sm:text-6xl lg:text-7xl uppercase tracking-tighter leading-[0.85] (Oswald)",
+      "Accents/Overlines: uppercase text-xs or text-sm tracking-[0.2em] (JetBrains Mono)",
+      "Body: text-base leading-relaxed text-zinc-400 (Manrope)"
+    ]
+  },
+  "colors": {
+    "archetype": "Swiss & High-Contrast (Authority, Clarity, Truth) meets Performance Pro",
+    "background": "#0A0A0C",
+    "surface": "#121214",
+    "surface_glass": "rgba(18, 18, 20, 0.7)",
+    "primary": "#FFCC00",
+    "text_primary": "#FFFFFF",
+    "text_secondary": "#A1A1AA",
+    "border": "rgba(255, 255, 255, 0.1)",
+    "rules": [
+      "No generic eco-green. Use stark monochrome (black/white) anchored by High-Visibility Safety Yellow (#FFCC00).",
+      "Gradients are BANNED. Use flat colors or grain textures.",
+      "Never use pure black #000000, always tint towards #0A0A0C."
+    ]
+  },
+  "visual_enhancers": [
+    "Grid Borders (The 'Technical' Look): Use border-collapse style layouts with visible border-white/10 lines to expose the skeleton.",
+    "Sharp Edges: rounded-none on all components to enforce the industrial, engineered feel.",
+    "Grain/Noise Texture: Apply a fixed, low-opacity noise overlay to the background to kill digital flatness.",
+    "Hover States: High contrast shifts. Monochromatic images turning full color, or dark buttons filling with safety yellow."
+  ],
+  "component_name": [
+    "HeroKinetic",
+    "ManifestoChapters",
+    "ServicesBento",
+    "EditorialMarquee",
+    "ProjectGallery",
+    "BrutalistTestimonials",
+    "ContactForm",
+    "AdminDashboard"
+  ],
+  "grids": {
+    "bento_mode_a": "grid-cols-1 md:grid-cols-8 lg:grid-cols-12 gap-8 to gap-12. Asymmetrical placement.",
+    "technical_grid": "border-collapse layout with 1px border-r border-b border-border/40 to show the structural grid.",
+    "dashboard_grid": "grid-cols-1 md:grid-cols-3 lg:grid-cols-4 tight gap-4."
+  },
+  "layouts": {
+    "spacing_philosophy": "Generous Spacing (p-8 to p-24) to create tension and scale. Industrial scale requires massive negative space.",
+    "alignment": "Strict left-alignment for copy. Tension created through asymmetrical column spanning.",
+    "header": "Crystal Glass variant: backdrop-blur-xl bg-black/60 with a strict 1px bottom border."
+  },
+  "motion": {
+    "philosophy": "Premium purposeful motion. Nothing bounces; everything glides or snaps with mechanical precision.",
+    "hero_reveal": "Masked line-by-line reveal using Framer Motion (overflow-hidden, y: '100%' to '0%').",
+    "scroll": "Lenis for smooth momentum scrolling. Mandatory for the 'Awwwards' feel.",
+    "parallax": "Subtle framer-motion useScroll to move background images slightly slower than foreground content."
+  },
+  "accessibility": {
+    "contrast": "Ensure all text meets APCA/WCAG AA standards. Yellow text on black is highly legible.",
+    "focus_states": "High contrast 2px solid #FFCC00 outline with 2px offset for all interactive elements.",
+    "motion": "Respect prefers-reduced-motion media query."
+  },
+  "media": {
+    "image_urls": {
+      "hero_backgrounds": [
+        {
+          "url": "https://images.pexels.com/photos/13627641/pexels-photo-13627641.jpeg",
+          "description": "Massive solar farm in desert landscape, perfect for darkening with bg-black/50 for hero overlay"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1611365892117-00ac5ef43c90",
+          "description": "Sunset industrial solar panels for dramatic lighting"
+        }
+      ],
+      "services_machinery": [
+        {
+          "url": "https://images.unsplash.com/photo-1583024011792-b165975b52f5",
+          "description": "Yellow excavator in sand (Piling / Heavy machinery)"
+        },
+        {
+          "url": "https://images.pexels.com/photos/34052052/pexels-photo-34052052.jpeg",
+          "description": "Engineer surveying trench (Cable laying / Post alignment)"
+        },
+        {
+          "url": "https://images.pexels.com/photos/33536998/pexels-photo-33536998.jpeg",
+          "description": "Heavy industrial cable reel (Electrical cable laying HV/MV/LV)"
+        }
+      ],
+      "dune_sand": [
+        {
+          "url": "https://images.pexels.com/photos/35972428/pexels-photo-35972428.jpeg",
+          "description": "Pristine desert sand dunes (Dune sand supply service)"
+        }
+      ],
+      "projects_gallery": [
+        {
+          "url": "https://images.pexels.com/photos/9229392/pexels-photo-9229392.jpeg",
+          "description": "Aerial view of solar farm grid"
+        },
+        {
+          "url": "https://images.unsplash.com/photo-1674606071893-2a9023075f70",
+          "description": "Solar panels tightly packed in desert"
+        }
+      ]
+    },
+    "treatment": "Images must be treated deliberately: either desaturated (monochrome) turning color on hover, or placed within sharp clipped frames (aspect-square or aspect-[4/5]) with high contrast."
+  },
+  "3d_libraries_and_steps": {
+    "library": "framer-motion (for Parallax) + lenis (for smooth scroll)",
+    "rationale": "For this industrial site, we don't need full WebGL/Three.js. We need '2.5D' storytelling—layering images that move at different speeds on scroll (React Spring Parallax or Framer Motion useScroll).",
+    "steps": [
+      "1. Install @studio-freight/react-lenis and framer-motion.",
+      "2. Wrap the main layout in a <ReactLenis root> provider.",
+      "3. Use useScroll and useTransform from framer-motion to map scroll Y progress to image Y translation for a premium parallax effect."
+    ]
+  },
+  "instructions_to_main_agent": [
+    "1. HYBRID ARCHITECTURE: Build a robust marketing site with a clean route to the Admin Dashboard (/admin).",
+    "2. HERO KINETIC REVEAL: Do not use standard fade-ins. Split the H1 text into lines, wrap each line in an overflow-hidden span, and translate the text up from y:100% to y:0% over 1s with a custom ease.",
+    "3. MANIFESTO CHAPTERS: Build a section with large JetBrains Mono numbers (01, 02) and heavy border-collapse styling. Content: Company process/about.",
+    "4. SERVICES BENTO: Present 'Piling work, post alignment, tracker installation, solar module installation, Electrical cable laying, Dune sand supply' in a masonry/bento grid with wide gaps. No standard generic cards.",
+    "5. MARQUEE: Implement react-fast-marquee with large outline typography ('CLEAN AND GREEN ✦ EPC CONTRACTOR ✦').",
+    "6. ADMIN DASHBOARD: Use pure Shadcn UI. Keep it cardless and rectangular (rounded-none). Sharp edges.",
+    "7. DATA ATTRIBUTES: Ensure all key elements have data-testid attributes for testing.",
+    "8. SHADCN CONFIG: Override default radii to 0px (rounded-none) and remove generic drop shadows.",
+    "9. AVOID INTER: Use the provided Google Fonts strictly."
+  ],
+  "UNIVERSAL_GUIDELINES_FOR_MAIN_AGENT": [
+    "Do not converge toward generic, 'on distribution' outputs. Avoid the 'AI slop' aesthetic.",
+    "Dark colors look good when used independently without gradients. DO NOT use dark colors as gradients.",
+    "Don't make generic centered layouts. Use asymmetrical grids and negative space.",
+    "Create depth through layered design elements with z-index hierarchy.",
+    "DO NOT apply universal transition (transition: all). Add transitions for specific properties.",
+    "DO NOT center align the app container (.App { text-align: center; }).",
+    "NEVER use AI assistant Emoji characters (🤖🧠💭💡🔮🎯) for icons.",
+    "Every interaction needs micro-animations - hover states, transitions.",
+    "Use 2-3x more spacing than feels comfortable.",
+    "Always use 'sonner' for toast notifications."
+  ],
+  "GENERAL_UI_UX_DESIGN_GUIDELINES": [
+    "All interactive and key informational elements MUST include a data-testid attribute to facilitate robust automated testing.",
+    "Ensure contrast passes APCA standards.",
+    "Include hover, focus, and active states for all interactive elements.",
+    "Mobile-first responsive grids."
+  ]
+}
