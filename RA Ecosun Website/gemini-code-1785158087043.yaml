@@ -1,0 +1,39 @@
+backend:
+  name: git-gateway
+  branch: main
+
+media_folder: "uploads"
+public_folder: "/uploads"
+
+collections:
+  - name: "contact_settings"
+    label: "Contact & Company Info"
+    files:
+      - file: "content/contact.json"
+        label: "Contact Information"
+        name: "contact_details"
+        fields:
+          - { label: "Phone Number", name: "phone", widget: "string", default: "+966 50 169 8726" }
+          - { label: "Email Address", name: "email", widget: "string", default: "info@raecosun.com" }
+          - { label: "Location", name: "location", widget: "string", default: "Main Industrial Area, Suite 100" }
+
+  - name: "gallery"
+    label: "Project Gallery Photos"
+    folder: "content/gallery"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Project Title", name: "title", widget: "string" }
+      - { label: "Project Description", name: "description", widget: "string" }
+      - { label: "Project Photo", name: "photo", widget: "image" }
+
+  - name: "ongoing_projects"
+    label: "Ongoing Projects"
+    folder: "content/ongoing"
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: "Project Name", name: "name", widget: "string" }
+      - { label: "Category / Tag", name: "tag", widget: "string" }
+      - { label: "Description", name: "description", widget: "text" }
+      - { label: "Progress Percentage", name: "progress", widget: "number", min: 0, max: 100 }
