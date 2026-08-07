@@ -1,9 +1,10 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Depends, Header
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, Header, BackgroundTasks
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
+import httpx
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict, EmailStr
 from typing import List, Optional, Annotated
@@ -20,6 +21,12 @@ db = client[os.environ['DB_NAME']]
 
 ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'raecosun2026')
 ADMIN_TOKEN = os.environ.get('ADMIN_TOKEN', 'ra-ecosun-admin-secret-2026')
+
+# Email — Emergent managed Resend proxy (base URL is a constant, do NOT read from env)
+EMAIL_BASE_URL = "https://integrations.emergentagent.com"
+EMAIL_KEY = os.environ.get("EMERGENT_EMAIL_KEY", "")
+EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "RA Ecosun Company")
+OWNER_EMAIL = os.environ.get("OWNER_EMAIL", "raees.h@raecosun.com")
 
 app = FastAPI(title="RA Ecosun API")
 api_router = APIRouter(prefix="/api")
@@ -81,10 +88,68 @@ async def root():
 
 
 @api_router.post("/inquiries", response_model=Inquiry, status_code=201)
-async def create_inquiry(payload: InquiryCreate):
+async def create_inquiry(payload: InquiryCreate, background: BackgroundTasks):
     inq = Inquiry(**payload.model_dump())
     await db.inquiries.insert_one(inq.model_dump())
+    background.add_task(_notify_owner_email, inq)
     return inq
+
+
+async def _notify_owner_email(inq: "Inquiry") -> None:
+    """Send a transactional email to the site owner (non-blocking, logs on failure)."""
+    if not EMAIL_KEY or not OWNER_EMAIL:
+        logger.warning("Email not configured; skipping owner notification")
+        return
+
+    safe = lambda s: (s or "").replace("<", "&lt;").replace(">", "&gt;")
+    html = f"""
+    <table width="100%" cellpadding="0" cellspacing="0" style="background:#0A0A0C;padding:32px 0;font-family:Arial,Helvetica,sans-serif;color:#EDEDEA;">
+      <tr><td align="center">
+        <table width="600" cellpadding="0" cellspacing="0" style="background:#121214;border:1px solid #262629;">
+          <tr><td style="padding:24px 28px;border-bottom:1px solid #262629;">
+            <div style="font-size:11px;letter-spacing:0.24em;text-transform:uppercase;color:#FFCC00;">New Inquiry — raecosun.com</div>
+            <div style="font-size:22px;font-weight:700;letter-spacing:0.02em;color:#EDEDEA;margin-top:8px;">{safe(inq.name)}</div>
+            <div style="font-size:12px;color:#9a9aa2;margin-top:4px;">{safe(inq.email)} · {safe(inq.phone or 'no phone')}</div>
+          </td></tr>
+          <tr><td style="padding:20px 28px;">
+            <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;color:#EDEDEA;">
+              <tr><td style="padding:8px 0;color:#9a9aa2;width:120px;">Service</td><td style="padding:8px 0;">{safe(inq.service)}</td></tr>
+              <tr><td style="padding:8px 0;color:#9a9aa2;">Company</td><td style="padding:8px 0;">{safe(inq.company or '—')}</td></tr>
+              <tr><td style="padding:8px 0;color:#9a9aa2;">Received</td><td style="padding:8px 0;">{inq.created_at}</td></tr>
+            </table>
+            <div style="margin-top:20px;padding-top:20px;border-top:1px solid #262629;">
+              <div style="font-size:11px;letter-spacing:0.24em;text-transform:uppercase;color:#9a9aa2;margin-bottom:8px;">Message</div>
+              <div style="font-size:15px;line-height:1.6;white-space:pre-wrap;">{safe(inq.message)}</div>
+            </div>
+          </td></tr>
+          <tr><td style="padding:16px 28px;border-top:1px solid #262629;font-size:11px;color:#6a6a72;">
+            Reply directly to this email to reach {safe(inq.name)}. Manage inquiries in the admin console.
+          </td></tr>
+        </table>
+      </td></tr>
+    </table>
+    """
+
+    payload_body = {
+        "to": [OWNER_EMAIL],
+        "subject": f"New inquiry from {inq.name} — {inq.service}",
+        "html": html,
+        "from_name": EMAIL_FROM_NAME,
+        "contact_email": inq.email,
+    }
+    try:
+        async with httpx.AsyncClient(timeout=30) as h:
+            r = await h.post(
+                f"{EMAIL_BASE_URL}/api/v1/email/send",
+                headers={"X-Email-Key": EMAIL_KEY},
+                json=payload_body,
+            )
+            r.raise_for_status()
+            logger.info(f"Owner notification sent: {r.json().get('id')}")
+    except httpx.HTTPStatusError as e:
+        logger.error(f"Email send failed {e.response.status_code}: {e.response.text}")
+    except Exception as e:
+        logger.error(f"Email send error: {e}")
 
 
 # ---------- Static content ----------
