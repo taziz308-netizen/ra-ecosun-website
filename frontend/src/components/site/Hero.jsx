@@ -1,5 +1,6 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
+import { useI18n } from "@/lib/i18n";
 
 const easeOutExpo = [0.16, 1, 0.3, 1];
 
@@ -20,6 +21,7 @@ function MaskedLine({ children, delay = 0 }) {
 
 export default function Hero() {
     const ref = useRef(null);
+    const { t } = useI18n();
     const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
     const y = useTransform(scrollYProgress, [0, 1], [0, 260]);
     const imgY = useTransform(scrollYProgress, [0, 1], [0, 140]);
@@ -27,7 +29,6 @@ export default function Hero() {
 
     return (
         <section id="top" ref={ref} data-testid="hero" className="relative min-h-screen w-full overflow-hidden">
-            {/* Parallax background image */}
             <motion.div style={{ y: imgY }} className="absolute inset-0 -z-10">
                 <img
                     src="https://images.pexels.com/photos/13627641/pexels-photo-13627641.jpeg"
@@ -38,16 +39,14 @@ export default function Hero() {
                 <div className="absolute inset-0 tech-grid opacity-30" />
             </motion.div>
 
-            {/* Meta strip */}
             <div className="absolute top-16 lg:top-20 left-0 right-0 z-10 border-b border-white/10 bg-ink/40 backdrop-blur-sm">
-                <div className="flex items-center justify-between px-6 lg:px-10 py-3 font-mono text-[10px] uppercase tracking-[0.25em] text-white/70">
-                    <span>N 21°32′ · E 39°10′ — Jeddah, KSA</span>
-                    <span className="hidden md:inline">EPC · Solar · Civil · Electrical</span>
-                    <span>Est. 2018 — Reg. #RAE-KSA</span>
+                <div className="flex items-center justify-between px-6 lg:px-10 py-3 font-mono text-[10px] uppercase tracking-[0.25em] text-white/70 gap-4">
+                    <span>{t("meta_strip_1")}</span>
+                    <span className="hidden md:inline">{t("meta_strip_2")}</span>
+                    <span className="hidden sm:inline">{t("meta_strip_3")}</span>
                 </div>
             </div>
 
-            {/* Content */}
             <motion.div style={{ y }} className="relative z-10 min-h-screen flex flex-col justify-end px-6 lg:px-10 pb-16 pt-32">
                 <div className="max-w-[1600px] mx-auto w-full">
                     <div className="grid grid-cols-12 gap-6 items-end">
@@ -60,18 +59,20 @@ export default function Hero() {
                                 data-testid="hero-eyebrow"
                             >
                                 <span className="w-8 h-px bg-safety" />
-                                RA Ecosun / Clean & Green
+                                {t("hero_eyebrow")}
                             </motion.div>
 
                             <h1
                                 data-testid="hero-title"
-                                className="font-display uppercase text-bone leading-[0.86] tracking-tighter text-[15vw] sm:text-[13vw] lg:text-[9.4vw] font-semibold"
+                                className="font-display uppercase text-bone leading-[0.86] tracking-tighter text-[13vw] sm:text-[11vw] lg:text-[8.2vw] font-semibold"
                             >
-                                <MaskedLine delay={0.15}>We build</MaskedLine>
+                                <MaskedLine delay={0.15}>{t("hero_l1")}</MaskedLine>
                                 <MaskedLine delay={0.28}>
-                                    solar <span className="italic font-light text-safety px-4">at</span> scale
+                                    {t("hero_l2_pre")}{" "}
+                                    <span className="italic font-light text-safety px-2">{t("hero_l2_mid")}</span>{" "}
+                                    {t("hero_l2_post")}
                                 </MaskedLine>
-                                <MaskedLine delay={0.42}>across the desert.</MaskedLine>
+                                <MaskedLine delay={0.42}>{t("hero_l3")}</MaskedLine>
                             </h1>
                         </div>
 
@@ -83,7 +84,7 @@ export default function Hero() {
                                 data-testid="hero-lede"
                                 className="text-base lg:text-lg text-white/70 leading-relaxed max-w-md"
                             >
-                                Piling, tracker & module installation, HV/MV/LV cable works and dune-sand supply — engineered in Jeddah for utility-scale renewables across the Kingdom.
+                                {t("hero_lede")}
                             </motion.p>
 
                             <motion.div
@@ -97,7 +98,7 @@ export default function Hero() {
                                     data-testid="hero-cta-primary"
                                     className="group inline-flex items-center gap-3 bg-safety text-ink px-6 py-3.5 font-mono text-[11px] uppercase tracking-[0.24em] hover:bg-bone"
                                 >
-                                    Start a project
+                                    {t("hero_cta_primary")}
                                     <span className="inline-block group-hover:translate-x-1 transition-transform">→</span>
                                 </a>
                                 <a
@@ -105,13 +106,12 @@ export default function Hero() {
                                     data-testid="hero-cta-secondary"
                                     className="editorial-link font-mono text-[11px] uppercase tracking-[0.24em] text-bone/90"
                                 >
-                                    See the work
+                                    {t("hero_cta_secondary")}
                                 </a>
                             </motion.div>
                         </div>
                     </div>
 
-                    {/* Bottom stats strip */}
                     <motion.div
                         initial={{ opacity: 0, y: 30 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -119,10 +119,10 @@ export default function Hero() {
                         className="mt-16 lg:mt-24 grid grid-cols-2 md:grid-cols-4 border-t border-white/15"
                     >
                         {[
-                            ["1.4 GW", "PV Capacity Installed"],
-                            ["620 km", "Cable Laid HV/MV/LV"],
-                            ["96k+", "Piles Driven"],
-                            ["0", "Lost-Time Incidents 2025"],
+                            ["1.4 GW", t("stat_1")],
+                            ["620 km", t("stat_2")],
+                            ["96k+", t("stat_3")],
+                            ["0", t("stat_4")],
                         ].map(([n, l], i) => (
                             <div key={l} className={`py-6 pr-6 ${i > 0 ? "md:border-l border-white/15 md:pl-8" : ""}`}>
                                 <div className="font-display text-3xl md:text-4xl text-bone">{n}</div>
@@ -133,14 +133,13 @@ export default function Hero() {
                 </div>
             </motion.div>
 
-            {/* Scroll cue */}
             <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 1.5, duration: 0.6 }}
                 className="absolute bottom-4 right-6 lg:right-10 flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.28em] text-white/60"
             >
-                <span>Scroll</span>
+                <span>{t("hero_scroll")}</span>
                 <span className="w-10 h-px bg-white/40" />
             </motion.div>
         </section>
