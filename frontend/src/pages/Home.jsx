@@ -7,6 +7,7 @@ import Projects from "@/components/site/Projects";
 import Testimonials from "@/components/site/Testimonials";
 import Contact from "@/components/site/Contact";
 import Footer from "@/components/site/Footer";
+import WhatsAppCTA from "@/components/site/WhatsAppCTA";
 
 export default function Home() {
     return (
@@ -20,6 +21,7 @@ export default function Home() {
             <Testimonials />
             <Contact />
             <Footer />
+            <WhatsAppCTA />
         </main>
     );
 }

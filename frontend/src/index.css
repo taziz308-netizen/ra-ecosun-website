@@ -134,6 +134,21 @@ body {
     * { animation: none !important; transition: none !important; }
 }
 
+/* Brochure print styles */
+@media print {
+    @page { size: A4; margin: 0; }
+    html, body { background: #fff !important; color: #0A0A0C !important; }
+    .grain-overlay, header.sticky, .print\\:hidden { display: none !important; }
+    .brochure {
+        max-width: 100% !important;
+        padding: 14mm 14mm !important;
+        margin: 0 !important;
+        color: #0A0A0C !important;
+    }
+    .brochure h1 { color: #0A0A0C !important; }
+    a { color: inherit !important; text-decoration: none !important; }
+}
+
 @layer base {
     [data-debug-wrapper="true"] { display: contents !important; }
     [data-debug-wrapper="true"] > * {

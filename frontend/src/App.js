@@ -7,6 +7,7 @@ import Home from "@/pages/Home";
 import AdminLogin from "@/pages/AdminLogin";
 import AdminDashboard from "@/pages/AdminDashboard";
 import CaseStudy from "@/pages/CaseStudy";
+import Brochure from "@/pages/Brochure";
 
 function App() {
     return (
@@ -18,6 +19,7 @@ function App() {
                         <Routes>
                             <Route path="/" element={<Home />} />
                             <Route path="/projects/:id" element={<CaseStudy />} />
+                            <Route path="/brochure" element={<Brochure />} />
                             <Route path="/admin" element={<AdminDashboard />} />
                             <Route path="/admin/login" element={<AdminLogin />} />
                         </Routes>

@@ -79,6 +79,7 @@ const dict = {
         footer_navigate: "Navigate",
         footer_rights: "All rights reserved.",
         footer_admin: "Admin",
+        footer_brochure: "Download brochure",
         footer_tagline: "Solar EPC contractor and dune-sand supplier headquartered in Jeddah. Building utility-scale renewables across the Kingdom.",
 
         // Services (mirrors backend content)
@@ -190,6 +191,7 @@ const dict = {
         footer_navigate: "التنقل",
         footer_rights: "جميع الحقوق محفوظة.",
         footer_admin: "لوحة التحكم",
+        footer_brochure: "تحميل الكتيّب",
         footer_tagline: "مقاول EPC للطاقة الشمسية ومورّد لرمل الكثبان، مقره جدة. نبني مشاريع الطاقة المتجددة على نطاق واسع في جميع أنحاء المملكة.",
 
         svc_01_title: "أعمال الأوتاد",

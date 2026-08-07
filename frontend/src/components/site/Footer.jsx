@@ -39,7 +39,10 @@ export default function Footer() {
 
                 <div className="mt-16 pt-6 border-t border-white/10 flex items-center justify-between flex-wrap gap-4 font-mono text-[10px] uppercase tracking-[0.24em] text-white/40">
                     <span>© {new Date().getFullYear()} RA Ecosun Company. {t("footer_rights")}</span>
-                    <a href="/admin/login" data-testid="footer-admin-link" className="editorial-link">{t("footer_admin")}</a>
+                    <div className="flex items-center gap-6">
+                        <a href="/brochure" data-testid="footer-brochure-link" className="editorial-link">{t("footer_brochure")}</a>
+                        <a href="/admin/login" data-testid="footer-admin-link" className="editorial-link">{t("footer_admin")}</a>
+                    </div>
                 </div>
             </div>
         </footer>

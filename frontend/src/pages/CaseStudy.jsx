@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import Nav from "@/components/site/Nav";
 import Footer from "@/components/site/Footer";
+import WhatsAppCTA from "@/components/site/WhatsAppCTA";
 
 const easeOutExpo = [0.16, 1, 0.3, 1];
 
@@ -211,6 +212,7 @@ export default function CaseStudy() {
             </section>
 
             <Footer />
+            <WhatsAppCTA />
         </main>
     );
 }
