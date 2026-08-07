@@ -1,0 +1,57 @@
+# Render Blueprint for RA Ecosun Company
+# One-click deploy: backend (FastAPI) + frontend (React static site)
+# Free tier — cold starts on backend after 15 min idle
+services:
+  # ────────────────────────────────────────────
+  # Backend — FastAPI
+  # ────────────────────────────────────────────
+  - type: web
+    name: raecosun-api
+    runtime: python
+    plan: free
+    region: frankfurt          # change to your preferred region (oregon / singapore etc.)
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/
+    envVars:
+      - key: MONGO_URL          # paste MongoDB Atlas SRV connection string
+        sync: false
+      - key: DB_NAME
+        value: raecosun
+      - key: CORS_ORIGINS       # set to your frontend URL after first deploy
+        value: "*"
+      - key: ADMIN_PASSWORD     # change this to a strong password
+        generateValue: true
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: RESEND_API_KEY     # paste your resend.com API key (re_xxx)
+        sync: false
+      - key: RESEND_FROM_EMAIL  # e.g. noreply@raecosun.com (after DNS verify) OR onboarding@resend.dev
+        value: onboarding@resend.dev
+      - key: EMAIL_FROM_NAME
+        value: RA Ecosun Company
+      - key: OWNER_EMAIL
+        value: raees.h@raecosun.com
+
+  # ────────────────────────────────────────────
+  # Frontend — React static site
+  # ────────────────────────────────────────────
+  - type: web
+    name: raecosun-web
+    runtime: static
+    plan: free
+    rootDir: frontend
+    buildCommand: yarn install --frozen-lockfile && yarn build
+    staticPublishPath: build
+    pullRequestPreviewsEnabled: false
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: REACT_APP_BACKEND_URL
+        fromService:
+          type: web
+          name: raecosun-api
+          property: host          # resolves to https://raecosun-api.onrender.com
