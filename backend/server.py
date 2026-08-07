@@ -22,9 +22,11 @@ db = client[os.environ['DB_NAME']]
 ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'raecosun2026')
 ADMIN_TOKEN = os.environ.get('ADMIN_TOKEN', 'ra-ecosun-admin-secret-2026')
 
-# Email — Emergent managed Resend proxy (base URL is a constant, do NOT read from env)
+# Email — supports both Emergent-managed Resend proxy AND direct Resend API
 EMAIL_BASE_URL = "https://integrations.emergentagent.com"
 EMAIL_KEY = os.environ.get("EMERGENT_EMAIL_KEY", "")
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
+RESEND_FROM_EMAIL = os.environ.get("RESEND_FROM_EMAIL", "onboarding@resend.dev")
 EMAIL_FROM_NAME = os.environ.get("EMAIL_FROM_NAME", "RA Ecosun Company")
 OWNER_EMAIL = os.environ.get("OWNER_EMAIL", "raees.h@raecosun.com")
 
@@ -97,25 +99,56 @@ async def create_inquiry(payload: InquiryCreate, background: BackgroundTasks):
 
 
 async def _send_email(to: str, subject: str, html: str, reply_to: Optional[str] = None) -> None:
-    if not EMAIL_KEY or not to:
-        logger.warning("Email not configured; skipping send")
+    """Send email via direct Resend API (preferred) or Emergent proxy fallback."""
+    if not to:
         return
-    body = {"to": [to], "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
-    if reply_to:
-        body["contact_email"] = reply_to
-    try:
-        async with httpx.AsyncClient(timeout=30) as h:
-            r = await h.post(
-                f"{EMAIL_BASE_URL}/api/v1/email/send",
-                headers={"X-Email-Key": EMAIL_KEY},
-                json=body,
-            )
-            r.raise_for_status()
-            logger.info(f"Email sent to {to}: {r.json().get('id')}")
-    except httpx.HTTPStatusError as e:
-        logger.error(f"Email send failed {e.response.status_code}: {e.response.text}")
-    except Exception as e:
-        logger.error(f"Email send error: {e}")
+
+    # Preferred: direct Resend API with user's own key
+    if RESEND_API_KEY:
+        body = {
+            "from": f"{EMAIL_FROM_NAME} <{RESEND_FROM_EMAIL}>",
+            "to": [to],
+            "subject": subject,
+            "html": html,
+        }
+        if reply_to:
+            body["reply_to"] = reply_to
+        try:
+            async with httpx.AsyncClient(timeout=30) as h:
+                r = await h.post(
+                    "https://api.resend.com/emails",
+                    headers={"Authorization": f"Bearer {RESEND_API_KEY}", "Content-Type": "application/json"},
+                    json=body,
+                )
+                r.raise_for_status()
+                logger.info(f"[Resend] Email sent to {to}: {r.json().get('id')}")
+        except httpx.HTTPStatusError as e:
+            logger.error(f"[Resend] send failed {e.response.status_code}: {e.response.text}")
+        except Exception as e:
+            logger.error(f"[Resend] send error: {e}")
+        return
+
+    # Fallback: Emergent-managed proxy (only works on Emergent hosting)
+    if EMAIL_KEY:
+        body = {"to": [to], "subject": subject, "html": html, "from_name": EMAIL_FROM_NAME}
+        if reply_to:
+            body["contact_email"] = reply_to
+        try:
+            async with httpx.AsyncClient(timeout=30) as h:
+                r = await h.post(
+                    f"{EMAIL_BASE_URL}/api/v1/email/send",
+                    headers={"X-Email-Key": EMAIL_KEY},
+                    json=body,
+                )
+                r.raise_for_status()
+                logger.info(f"[Emergent] Email sent to {to}: {r.json().get('id')}")
+        except httpx.HTTPStatusError as e:
+            logger.error(f"[Emergent] send failed {e.response.status_code}: {e.response.text}")
+        except Exception as e:
+            logger.error(f"[Emergent] send error: {e}")
+        return
+
+    logger.warning("No email provider configured; skipping send.")
 
 
 async def _notify_visitor_email(inq: "Inquiry") -> None:
