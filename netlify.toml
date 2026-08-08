@@ -1,0 +1,18 @@
+[build]
+  publish   = "frontend/build"
+  command   = "npm install --no-audit --no-fund && cd frontend && yarn install --frozen-lockfile && yarn build"
+
+[build.environment]
+  NODE_VERSION      = "20"
+  NPM_FLAGS         = "--no-audit --no-fund"
+  CI                = "false"
+
+[functions]
+  directory     = "netlify/functions"
+  node_bundler  = "esbuild"
+
+# Client-side SPA routing for React Router
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200
